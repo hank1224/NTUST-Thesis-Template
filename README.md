@@ -20,19 +20,40 @@
 
 - **臺科大格式先調好**：封面、中英文摘要、目錄、圖表目錄、羅馬／阿拉伯頁碼、浮水印與參考文獻皆依臺科大規範配置，支援中英文主文切換。
 - **本機 AI Agent 直接協作**：搭配 Claude Code、Codex、Antigravity 等本機 AI 工具，直接讀取電腦裡的實驗數據與圖表更新章節與表格，不必反覆上傳與複製貼上。
-- **`AGENT.md` 鎖住格式邊界**：內建 AI 操作與臺科大格式規範，讓 AI 專心幫你整理內容與數據，不亂動模板版型。
-- **自動品質檢查**：內建檢查流程，自動抓出爆版（overfull box）、缺字、漏引用與編譯錯誤。
-- **可搭配 Overleaf 給教授審閱**：需要線上讓教授看進度、留 comment 時，可直接將論文核心目錄搬到 Overleaf 預覽。
+- **`AGENTS.md` 自動載入規範**：遵循開放標準，用 Claude Code、Codex、Antigravity 開啟專案即自動載入操作與臺科大格式邊界，讓 AI 專心整理內容與數據，不亂動模板版型。
+- **環境診斷與自動品質檢查**：`make doctor` 一鍵檢查本機環境狀態，`make check` 自動抓出爆版（overfull box）、缺字、漏引用與編譯錯誤。
+- **一鍵打包 Overleaf 預覽**：執行 `make overleaf` 直接產生 `build/overleaf-upload.zip`（自動排除私人簽核頁），拖進 Overleaf 就能讓教授線上看進度與留 comment。
 - **跨電腦編譯一致**：透過固定版本的 Docker TeX Live 2025 + LuaLaTeX 環境建置，換電腦也不怕跑版或頁數變動。
 - **隱私檔案自動保護**：`.gitignore` 預設忽略指導教授推薦書、口試審定書、簽名檔與本機授權字型，避免誤推到 GitHub。
+
+## 工作流程
+
+```text
+實驗數據 / 筆記 / 圖表
+      │
+      ├─ AI Agent 自動讀取規範，更新 thesis/content/
+      ├─ make doctor（一鍵檢查本機環境狀態）
+      ├─ make check（Docker 固定編譯 + 爆版 / 缺字 / 漏引用檢查）
+      │
+      ├─ build/thesis.pdf（正式送審 PDF）
+      └─ make overleaf → build/overleaf-upload.zip（給教授線上留 comment）
+```
 
 ## 快速開始
 
 ### 方法一：直接交給你的 AI Agent（推薦）
 
-先點右上角 **Use this template** 建立自己的論文 repository（或直接 clone 到本機），用 Claude Code / Codex / Antigravity 開啟專案後，直接把這句貼給 AI：
+**還沒 clone？直接把網址貼給 AI：**
 
-> 請先閱讀 `README.md` 和 `AGENT.md`，幫我把這個 NTUST 論文模板的本機環境設定好，並完成第一次 PDF 編譯檢查。
+```text
+請幫我把這個 NTUST 論文模板設好並完成第一次編譯檢查：https://github.com/hank1224/NTUST-Thesis-Template
+```
+
+**已點右上角 Use this template 並開啟專案？貼這句：**
+
+```text
+請先跑一次 make doctor 確認環境，再依 README.md 與 AGENTS.md 完成第一次 make check 編譯檢查。
+```
 
 環境就緒後，平常寫論文只要用白話交代 AI：
 
@@ -45,6 +66,7 @@
 ```bash
 git clone https://github.com/hank1224/NTUST-Thesis-Template.git
 cd NTUST-Thesis-Template
+make doctor
 make pdf
 make check
 ```
@@ -72,6 +94,8 @@ make check
 | `thesis/assets/` | 品牌素材、圖片、簽核頁與本機授權字型 |
 | `tooling/latex/` | 固定 Docker image 的建置與診斷腳本 |
 | `tooling/qa/` | 編譯輸入邊界與 LaTeX log 檢查 |
+| `tooling/doctor.py` | 本機環境前置條件診斷（`make doctor`） |
+| `tooling/overleaf.py` | 非正式 Overleaf 預覽打包（`make overleaf`） |
 | `docs/` | 環境與臺科大格式實作規格 |
 | `build/` | 被忽略的 PDF、auxiliary files、log 與診斷輸出 |
 
@@ -102,14 +126,18 @@ thesis/assets/fonts/cjk/kaiu.ttf
 ## 編譯與檢查
 
 ```bash
+make doctor
 make pdf
 make check
+make overleaf
 make logs
 make clean
 ```
 
+- `make doctor`：檢查 Docker、TeX Live image lock、目錄邊界與五個授權字型是否就位（支援 `python3 -m tooling.doctor --json`）。
 - `make pdf`：只透過固定 digest Docker image 編譯 `build/thesis.pdf`。
 - `make check`：重新編譯，檢查 TeX input boundary 與 LaTeX log。
+- `make overleaf`：將 `main.tex` 與 `thesis/` 打包為 `build/overleaf-upload.zip`（預設排除 `thesis/assets/forms/` 私人簽核頁）。
 - `make logs`：顯示 image、工具版本、LaTeX diagnostics 與 container console。
 - `make clean`：移除可重建的 `build/`。
 
@@ -160,14 +188,13 @@ gh secret set THESIS_FONTS_PASSPHRASE \
 
 ## 非正式 Overleaf 搬移
 
-Overleaf 不是受支援的正式建置環境，輸出也不保證與固定 Docker image 相同。若只需要非正式編輯或預覽，可上傳：
+Overleaf 不是受支援的正式建置環境，輸出也不保證與固定 Docker image 相同。若只需要非正式編輯或預覽，可執行：
 
-```text
-main.tex
-thesis/
+```bash
+make overleaf
 ```
 
-上傳前必須把五個授權字型包含在 `thesis/assets/fonts/`，並在 Overleaf 選擇：
+指令會產生無多餘外層目錄的 `build/overleaf-upload.zip`（僅包含 `main.tex`、`thesis/` 與五個授權字型，預設自動排除 `thesis/assets/forms/` 內的私人檔案），直接在 Overleaf 選擇 **New Project → Upload Project** 上傳，並設定：
 
 - Main document：`main.tex`
 - Compiler：LuaLaTeX

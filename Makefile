@@ -1,4 +1,4 @@
-.PHONY: all pdf pdf-in-container check check-layout check-log logs clean
+.PHONY: all pdf pdf-in-container check check-layout check-log doctor overleaf logs clean
 
 PYTHON ?= python3
 
@@ -30,6 +30,12 @@ check-layout:
 
 check-log:
 	$(PYTHON) -m tooling.qa.checks.log --log "$(THESIS_LOG)" --warnings-output build/qa/log-warnings.txt
+
+doctor:
+	$(PYTHON) -m tooling.doctor
+
+overleaf:
+	$(PYTHON) -m tooling.overleaf
 
 logs:
 	tooling/latex/show-logs.sh

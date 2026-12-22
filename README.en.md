@@ -51,14 +51,18 @@ The plaintext font files are protected by `.gitignore` and must not be committed
 ## Build and verification
 
 ```bash
+make doctor
 make pdf
 make check
+make overleaf
 make logs
 make clean
 ```
 
+- `make doctor` checks Docker, the pinned image lock, root boundary, and the five licensed fonts (also supports `python3 -m tooling.doctor --json`).
 - `make pdf` compiles `build/thesis.pdf` exclusively through the digest-pinned Docker image.
 - `make check` recompiles the thesis and checks the TeX input boundary and LaTeX log.
+- `make overleaf` packages `main.tex` and `thesis/` into `build/overleaf-upload.zip` (excluding private files under `thesis/assets/forms/` by default).
 - `make logs` displays the image, tool versions, LaTeX diagnostics, and container console.
 - `make clean` removes the reproducible `build/` directory.
 
@@ -109,14 +113,13 @@ A fork or new repository without this secret fails explicitly during font restor
 
 ## Informal Overleaf preview
 
-Overleaf is not a supported formal build environment, and its output is not guaranteed to match the pinned Docker image. For informal editing or preview, upload only:
+Overleaf is not a supported formal build environment, and its output is not guaranteed to match the pinned Docker image. For informal editing or preview, run:
 
-```text
-main.tex
-thesis/
+```bash
+make overleaf
 ```
 
-Include the five licensed fonts under `thesis/assets/fonts/`, then select:
+This creates a root-level `build/overleaf-upload.zip` containing `main.tex`, `thesis/`, and the five licensed fonts (excluding private files under `thesis/assets/forms/` except its README by default). Upload it via **New Project → Upload Project** in Overleaf, then select:
 
 - Main document: `main.tex`
 - Compiler: LuaLaTeX

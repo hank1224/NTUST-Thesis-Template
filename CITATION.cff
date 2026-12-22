@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "NTUST Thesis Template"
+message: "If you use this template in your thesis or adapt it for your institution, please consider citing it or starring the repository."
+type: software
+authors:
+  - given-names: "Hao-En"
+    family-names: "Chen"
+    alias: "hank1224"
+repository-code: "https://github.com/hank1224/NTUST-Thesis-Template"
+license: MIT
+keywords:
+  - ntust
+  - thesis-template
+  - latex
+  - lualatex
+  - ai-agents

@@ -7,6 +7,12 @@
 *.csv text eol=lf
 *.latexmkrc text eol=lf
 Makefile text eol=lf
+*.sh text eol=lf
+*.lock text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.cff text eol=lf
 
 *.pdf binary
 *.png binary

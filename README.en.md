@@ -6,123 +6,46 @@
 
 [繁體中文](README.md) | English
 
-A LuaLaTeX thesis template for National Taiwan University of Science and Technology (NTUST). The sample thesis uses English main matter by default and can be switched to Chinese. Formal PDFs must be compiled with the digest-pinned Docker TeX Live 2025 environment.
+> **NTUST formatting handled out of the box. Bring your data, ship your thesis.**
 
-[View the latest template preview PDF](https://github.com/hank1224/NTUST-Thesis-Template/releases/latest/download/ntust-thesis-template-preview.pdf)
+A bilingual thesis template for National Taiwan University of Science and Technology (NTUST) — battle-tested by the author from scratch to graduation in under 4 months, passing both oral defense and library submission.
 
-## Project structure
+📄 **[View the latest template preview PDF (19 pages)](https://github.com/hank1224/NTUST-Thesis-Template/releases/latest/download/ntust-thesis-template-preview.pdf)**
 
-| Path | Purpose |
-| --- | --- |
-| `main.tex` | The only LaTeX root document |
-| `thesis/template/` | NTUST class and layout modules |
-| `thesis/config/` | Language, metadata, template options, and terminology |
-| `thesis/content/` | Front matter, chapters, appendices, and bibliography |
-| `thesis/assets/` | Branding, figures, approval pages, and local licensed fonts |
-| `tooling/latex/` | Pinned Docker image build and diagnostic scripts |
-| `tooling/qa/` | Compile-input boundary and LaTeX log checks |
-| `docs/` | Environment and NTUST format specifications |
-| `build/` | Ignored PDFs, auxiliary files, logs, and diagnostics |
+> ⭐ **If you find this helpful, please star the repository so more NTUST students can find it!**
 
-The LaTeX compile surface intentionally consists only of `main.tex` and the complete `thesis/` directory. Repository maintenance files under `tooling/`, `.github/`, and `docs/` are not LaTeX inputs.
+---
 
-## Requirements
+## What You Get
 
-The host only needs:
+- **NTUST formatting ready to go**: Cover, bilingual abstracts, table of contents, list of figures/tables, Roman/Arabic pagination, watermark, and references configured to NTUST standards, with Chinese/English main-matter switching.
+- **Direct local AI collaboration**: Works with Claude Code, Codex, and Antigravity to read local experiment data and figures directly into chapters and tables.
+- **Built-in formatting guardrails**: Automatically loads NTUST writing and layout conventions so your AI focuses on content while keeping formatting consistent.
+- **Automated quality checks**: Built-in environment diagnostics and layout checks catch overfull boxes, missing glyphs, and unresolved citations automatically.
+- **One-click Overleaf preview packaging**: Generates a clean upload archive ready for free Overleaf accounts so your advisor can review progress and leave comments online.
+- **Reproducible builds across machines**: Consistent pagination and layout across Windows, macOS, and Linux.
+- **Privacy protection for signed forms**: Keeps recommendation letters, approval forms, and signatures safely out of Git commits.
 
-- Docker Engine or Docker Desktop;
-- support for `linux/amd64` containers;
-- five legally obtained Windows font files.
+## Quick Start
 
-Host installations of LuaLaTeX, latexmk, biber, or TeX Live are neither required nor supported. The only supported environment is the TL2025 `tlnet-final` image digest recorded in [`tooling/latex/texlive-image.lock`](tooling/latex/texlive-image.lock).
-
-Following [`thesis/assets/fonts/README.md`](thesis/assets/fonts/README.md), copy Times New Roman and DFKai-SB from a legally licensed Windows installation to:
+**New to this repo? Paste this to your AI agent:**
 
 ```text
-thesis/assets/fonts/times/times.ttf
-thesis/assets/fonts/times/timesbd.ttf
-thesis/assets/fonts/times/timesi.ttf
-thesis/assets/fonts/times/timesbi.ttf
-thesis/assets/fonts/cjk/kaiu.ttf
+Please set up this NTUST thesis template for me and run the first build check: https://github.com/hank1224/NTUST-Thesis-Template
 ```
 
-The plaintext font files are protected by `.gitignore` and must not be committed or redistributed.
+**Already clicked Use this template? Just talk to your AI in plain language:**
 
-## Build and verification
+- "Set my thesis title, department, name, and advisor, and switch the main language to English."
+- "Read my experiment results, add a comparison table and analysis to Chapter 4, and update cross-references."
+- "Build the thesis, check for any overfull boxes or missing citations, and fix them."
+- "Package a clean Overleaf upload ZIP so I can share progress with my advisor."
 
-```bash
-make doctor
-make pdf
-make check
-make overleaf
-make logs
-make clean
-```
+## Contributing & Adapting
 
-- `make doctor` checks Docker, the pinned image lock, root boundary, and the five licensed fonts (also supports `python3 -m tooling.doctor --json`).
-- `make pdf` compiles `build/thesis.pdf` exclusively through the digest-pinned Docker image.
-- `make check` recompiles the thesis and checks the TeX input boundary and LaTeX log.
-- `make overleaf` packages `main.tex` and `thesis/` into `build/overleaf-upload.zip` (excluding private files under `thesis/assets/forms/` by default).
-- `make logs` displays the image, tool versions, LaTeX diagnostics, and container console.
-- `make clean` removes the reproducible `build/` directory.
+- **NTUST department variations**: Built on university-wide NTUST guidelines — feel free to open an Issue or PR for department-specific rules.
+- **Other universities**: Fork or click **Use this template** to adapt this workflow for your school.
 
-The check fails on LaTeX errors, unresolved references or citations, missing glyphs, and overfull boxes.
+---
 
-## Editing the thesis
-
-1. Select the main document language in `thesis/config/document.tex`.
-2. Enter the department, title, author, advisor, and graduation date in `thesis/config/metadata.tex`.
-3. Configure the body font size, bibliography style, symbols list, and appendix numbering in `thesis/config/options.tex`.
-4. Write the abstracts, acknowledgements, and symbols list under `thesis/content/frontmatter/`.
-5. Write the main matter under `thesis/content/chapters/`; update `mainmatter.tex` when adding or removing chapters.
-6. Maintain references in `thesis/content/bibliography/references.bib`.
-7. Put private recommendation or approval pages under `thesis/assets/forms/` and configure their paths in the metadata file.
-
-Approval pages may be common image formats or multipage PDFs. Empty paths produce placeholder pages. Everything in that directory except its README is ignored to prevent accidental publication of signatures or private information.
-
-## English and Chinese theses
-
-English is the default:
-
-```tex
-\def\NTUSTDocumentLanguage{en}
-```
-
-For Chinese main matter, use:
-
-```tex
-\def\NTUSTDocumentLanguage{zh}
-```
-
-Only `en` and `zh` are valid. This setting is read before the document class and maps to the PDF root languages `en-US` and `zh-TW`. It also controls chapter, contents, figure, table, bibliography, acknowledgements, and symbols-list labels.
-
-The English table of contents distinguishes main-matter entries such as `Chapter 1` from appendix entries such as `Appendix A`.
-
-## GitHub Actions and preview PDF
-
-The latest GitHub Release provides a stable preview PDF URL, so readers do not need to navigate the CI page. CI still uses the same Docker entry point as local builds and uploads a commit-specific PDF artifact retained for 14 days. The repository does not track `build/thesis.pdf`.
-
-The CI font archive is tracked after AES-256 GPG encryption. Repository maintainers must configure:
-
-```bash
-gh secret set THESIS_FONTS_PASSPHRASE \
-  < .github/fonts/thesis-fonts.passphrase.local
-```
-
-A fork or new repository without this secret fails explicitly during font restoration. Never place the passphrase, an encoded passphrase, or recoverable hints in tracked files.
-
-## Informal Overleaf preview
-
-Overleaf is not a supported formal build environment, and its output is not guaranteed to match the pinned Docker image. For informal editing or preview, run:
-
-```bash
-make overleaf
-```
-
-This creates a root-level `build/overleaf-upload.zip` containing `main.tex`, `thesis/`, and the five licensed fonts (excluding private files under `thesis/assets/forms/` except its README by default). Upload it via **New Project → Upload Project** in Overleaf, then select:
-
-- Main document: `main.tex`
-- Compiler: LuaLaTeX
-- TeX Live: 2025
-
-You do not need to upload `tooling/`, `.github/`, `docs/`, `Makefile`, or `.latexmkrc`. PDFs submitted as formal output must still be produced through the repository build or check entry point.
+For full project architecture, environment setup, and command specifications, see [docs/project_reference.md](docs/project_reference.md) and [AGENTS.md](AGENTS.md).

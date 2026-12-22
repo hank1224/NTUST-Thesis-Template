@@ -1,7 +1,7 @@
 # Agent 行動與交付準則
 
 本文件只規範 Agent 在此 repository 中如何判斷、修改、驗證與交付。專案用途、
-功能、目錄結構與公開操作方式以 root `README.md` 為準；環境版本與必要依賴以
+功能、目錄結構與公開操作方式以 `docs/project_reference.md` 為準；環境版本與必要依賴以
 `docs/latex_environment_setup.md` 為準。本文件應保持穩定，不承載當期 task plan。
 
 ## 角色與事實來源

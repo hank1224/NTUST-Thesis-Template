@@ -1,4 +1,4 @@
-.PHONY: all pdf pdf-in-container check check-layout check-log doctor overleaf logs clean
+.PHONY: all pdf pdf-in-container check check-layout check-log doctor overleaf test-tooling logs clean
 
 PYTHON ?= python3
 
@@ -36,6 +36,9 @@ doctor:
 
 overleaf:
 	$(PYTHON) -m tooling.overleaf
+
+test-tooling:
+	$(PYTHON) -m unittest discover -s tooling/tests -v
 
 logs:
 	tooling/latex/show-logs.sh
